@@ -235,3 +235,49 @@ Run tests:
 - Audit logs  
 
 Out of scope: OTP automation, browser plugins, mobile app.
+
+---
+
+## AWS Deployment
+
+### Prerequisites
+
+- **MongoDB**: Use [Amazon DocumentDB](https://aws.amazon.com/documentdb/) or [MongoDB Atlas](https://www.mongodb.com/atlas) with a VPC connection.
+- **Secrets**: Store `FSM_JWT_SECRET` and `FSM_ENCRYPTION_KEY` in AWS Secrets Manager or Parameter Store.
+
+### Environment variables (required in production)
+
+| Variable | Description |
+|----------|-------------|
+| `SPRING_DATA_MONGODB_URI` | MongoDB connection string |
+| `FSM_JWT_SECRET` | JWT signing key (min 32 chars) |
+| `FSM_ENCRYPTION_KEY` | Base64-encoded 32-byte AES key (use `CredentialEncryption.generateKey()`) |
+| `PORT` | Server port (default 8080; ECS/EB set this automatically) |
+| `SPRING_PROFILES_ACTIVE` | Set to `aws` for AWS profile |
+| `FSM_CORS_ORIGINS` | Comma-separated frontend URLs (e.g. `https://app.example.com`) |
+
+### Health check
+
+- **Path:** `GET /actuator/health`
+- Use this for ALB, ECS, Elastic Beanstalk, or App Runner health checks.
+
+### Docker (ECS / App Runner / ECR)
+
+```bash
+# Build
+docker build -t fsm:latest .
+
+# Run locally (set env vars)
+docker run -p 8080:8080 \
+  -e SPRING_DATA_MONGODB_URI=mongodb://host.docker.internal:27017/fsm \
+  -e FSM_JWT_SECRET=your-secret-min-32-chars \
+  -e FSM_ENCRYPTION_KEY=your-base64-key \
+  fsm:latest
+```
+
+### AWS deployment options
+
+1. **Amazon ECS (Fargate)** – Push image to ECR, create ECS service with task definition.
+2. **AWS App Runner** – Connect to ECR or GitHub; auto-scaling, managed.
+3. **Elastic Beanstalk** – Single-container Docker or Java platform.
+4. **AWS Lambda** – Use [Spring Cloud Function](https://spring.io/projects/spring-cloud-function) adapter (requires additional setup).

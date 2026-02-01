@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Build output
+target/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Local config (never in image)
+application-local.properties
+.env
+.env.*
+
+# Documentation (optional - exclude to reduce image size)
+README.md
+*.md
+!src/**/*.md
+
+# Tests (not needed in runtime image)
+**/test/
+
+# Maven wrapper jar (re-downloaded in build)
+.mvn/wrapper/maven-wrapper.jar
